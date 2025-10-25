@@ -1,0 +1,69 @@
+# Production environment configuration
+app:
+  name: "Podcast Mastering API"
+  debug: false
+  version: "1.0.0"
+  host: "0.0.0.0"
+  port: 8000
+
+database:
+  url: "${DATABASE_URL}"
+  pool_size: 20
+  max_overflow: 30
+  echo: false
+
+redis:
+  url: "${REDIS_URL}"
+  max_connections: 50
+
+audio_processing:
+  max_file_size: 500MB
+  allowed_formats: ["wav", "mp3", "flac", "aiff", "m4a"]
+  sample_rate: 44100
+  temp_dir: "/tmp/podcast_mastering"
+  upload_dir: "/app/uploads"
+  processed_dir: "/app/processed"
+
+cloud_storage:
+  aws:
+    access_key_id: "${AWS_ACCESS_KEY_ID}"
+    secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+    bucket: "podcast-mastering-prod"
+    region: "us-east-1"
+  
+  cloudinary:
+    url: "${CLOUDINARY_URL}"
+
+external_apis:
+  cloudbounce:
+    api_key: "${CLOUDBOUNCE_API_KEY}"
+    api_secret: "${CLOUDBOUNCE_API_SECRET}"
+    base_url: "https://api.cloudbounce.com"
+
+security:
+  secret_key: "${SECRET_KEY}"
+  algorithm: "HS256"
+  access_token_expire_minutes: 10
+  refresh_token_expire_days: 1
+
+cors:
+  allowed_origins:
+    - "https://podcastmastering.com"
+    - "https://api.podcastmastering.com"
+  allowed_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+  allowed_headers: ["*"]
+
+logging:
+  level: "WARNING"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "/app/logs/app.log"
+  max_size: "100MB"
+  backup_count: 20
+
+monitoring:
+  enable_metrics: true
+  metrics_port: 9090
+  health_check_interval: 15
+
+
+

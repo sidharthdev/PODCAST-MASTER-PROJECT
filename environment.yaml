@@ -1,0 +1,28 @@
+name: podcast-mastering
+channels:
+  - conda-forge
+  - pytorch
+  - defaults
+
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - scipy
+  - pandas
+  - scikit-learn
+  - librosa
+  - pytorch
+  - torchaudio
+  - fastapi
+  - uvicorn
+  - sqlalchemy
+  - psycopg2
+  - pydantic
+  - pytest
+  - pip:
+      - soundfile==0.12.1
+      - noisereduce
+      - python-dotenv
+      - stripe
+      - supabase

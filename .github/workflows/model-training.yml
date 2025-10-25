@@ -1,0 +1,92 @@
+name: Model Training
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'  # Run every Sunday at 2 AM
+  workflow_dispatch:
+    inputs:
+      model_type:
+        description: 'Model type to train'
+        required: true
+        default: 'genre_classifier'
+        type: choice
+        options:
+        - genre_classifier
+        - audio_enhancer
+      force_retrain:
+        description: 'Force retrain even if no new data'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  train-model:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libsndfile1 libsndfile1-dev ffmpeg
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Check for new training data
+      id: check-data
+      run: |
+        # Check if there's new training data
+        if [ -d "data/training/audio" ] && [ "$(find data/training/audio -name '*.wav' -o -name '*.mp3' | wc -l)" -gt 0 ]; then
+          echo "has_data=true" >> $GITHUB_OUTPUT
+        else
+          echo "has_data=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Train genre classifier
+      if: steps.check-data.outputs.has_data == 'true' || github.event.inputs.force_retrain == 'true'
+      run: |
+        python scripts/train_model.py \
+          --data-dir data/training/audio \
+          --model-path data/models/genre_classifier/model.pkl
+
+    - name: Evaluate model performance
+      if: steps.check-data.outputs.has_data == 'true' || github.event.inputs.force_retrain == 'true'
+      run: |
+        python scripts/train_model.py \
+          --data-dir data/training/audio \
+          --model-path data/models/genre_classifier/model.pkl \
+          --test-audio data/samples/test_audio.wav
+
+    - name: Upload model artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: trained-model-${{ github.sha }}
+        path: data/models/
+        retention-days: 30
+
+    - name: Update model in production
+      if: steps.check-data.outputs.has_data == 'true' || github.event.inputs.force_retrain == 'true'
+      run: |
+        echo "Model training completed successfully"
+        # Add commands to update model in production
+        # Example: copy to production server, update model registry, etc.
+
+    - name: Notify training completion
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#ml-models'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+      if: always()
+
+
+

@@ -1,0 +1,33 @@
+# Simplified requirements for basic functionality
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+pydantic==2.5.0
+sqlalchemy==2.0.23
+alembic==1.13.0
+
+# Basic audio processing (without heavy dependencies)
+# librosa==0.10.1  # Commented out - requires complex system dependencies
+# soundfile==0.12.1  # Commented out - requires libsndfile
+# noisereduce==3.0.0  # Commented out - requires librosa
+# scipy==1.11.4  # Commented out - requires Fortran compiler
+
+# Database
+psycopg2-binary==2.9.9
+supabase==2.0.0
+
+# Cloud services
+boto3==1.34.0
+cloudinary==1.36.0
+
+# Development
+pytest==7.4.3
+pytest-asyncio==0.21.1
+black==23.11.0
+flake8==6.1.0
+
+# Environment
+python-dotenv==1.0.0
+
+
+

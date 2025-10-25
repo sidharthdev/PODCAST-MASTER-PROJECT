@@ -1,0 +1,71 @@
+# Development environment configuration
+app:
+  name: "Podcast Mastering API (Dev)"
+  debug: true
+  version: "1.0.0-dev"
+  host: "0.0.0.0"
+  port: 8000
+
+database:
+  url: "postgresql://postgres:postgres@localhost:5432/podcast_mastering_dev"
+  pool_size: 5
+  max_overflow: 10
+  echo: true
+
+redis:
+  url: "redis://localhost:6379/0"
+  max_connections: 10
+
+audio_processing:
+  max_file_size: 100MB
+  allowed_formats: ["wav", "mp3", "flac", "aiff", "m4a"]
+  sample_rate: 44100
+  temp_dir: "temp"
+  upload_dir: "uploads"
+  processed_dir: "processed"
+
+cloud_storage:
+  aws:
+    access_key_id: "${AWS_ACCESS_KEY_ID}"
+    secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+    bucket: "podcast-mastering-dev"
+    region: "us-east-1"
+  
+  cloudinary:
+    url: "${CLOUDINARY_URL}"
+
+external_apis:
+  cloudbounce:
+    api_key: "${CLOUDBOUNCE_API_KEY}"
+    api_secret: "${CLOUDBOUNCE_API_SECRET}"
+    base_url: "https://api.cloudbounce.com"
+
+security:
+  secret_key: "${SECRET_KEY:-dev-secret-key-change-in-production}"
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
+
+cors:
+  allowed_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+    - "http://127.0.0.1:3000"
+    - "http://127.0.0.1:8000"
+  allowed_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+  allowed_headers: ["*"]
+
+logging:
+  level: "DEBUG"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_size: "10MB"
+  backup_count: 5
+
+monitoring:
+  enable_metrics: true
+  metrics_port: 9090
+  health_check_interval: 30
+
+
+
